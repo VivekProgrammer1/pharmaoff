@@ -23,8 +23,17 @@ const database = {
     { sku: "MED-005", name: "Ibuprofen 400mg", stock_level: 1500, min_safety_stock: 400 }
   ],
   warehouse_nodes: [
-    { node_id: "EDGE-WAREHOUSE-01", name: "Warehouse Bihar - Tier 3", location: "Muzaffarpur, BR", status: "active", last_ping: new Date().toISOString() },
-    { node_id: "EDGE-WAREHOUSE-02", name: "Warehouse MP - Tier 2", location: "Dewas, MP", status: "offline", last_ping: new Date(Date.now() - 3600000).toISOString() }
+    { node_id: "EDGE-WAREHOUSE-01", name: "Warehouse Bihar - Tier 3", location: "Patna, BR", status: "active", last_ping: new Date().toISOString() },
+    { node_id: "EDGE-WAREHOUSE-02", name: "Warehouse MP - Tier 2", location: "Dewas, MP", status: "offline", last_ping: new Date(Date.now() - 3600000).toISOString() },
+    { node_id: "EDGE-WAREHOUSE-03", name: "Warehouse Assam - Tier 1", location: "Guwahati, AS", status: "active", last_ping: new Date().toISOString() },
+    { node_id: "EDGE-WAREHOUSE-04", name: "Warehouse Rajasthan - Tier 2", location: "Jaipur, RJ", status: "active", last_ping: new Date().toISOString() },
+    { node_id: "EDGE-WAREHOUSE-05", name: "Warehouse Punjab - Tier 1", location: "Ludhiana, PB", status: "active", last_ping: new Date().toISOString() },
+    { node_id: "EDGE-WAREHOUSE-06", name: "Warehouse Kerala - Tier 3", location: "Kochi, KL", status: "active", last_ping: new Date().toISOString()},
+    { node_id: "EDGE-WAREHOUSE-07", name: "Warehouse Tamil Nadu - Tier 2", location: "Chennai, TN", status: "active", last_ping: new Date().toISOString()},
+    { node_id: "EDGE-WAREHOUSE-08", name: "Warehouse Karnataka - Tier 1", location: "Bengaluru, KA", status: "active", last_ping: new Date().toISOString()},
+    { node_id: "EDGE-WAREHOUSE-09", name: "Warehouse Maharashtra - Tier 2", location: "Mumbai, MH", status: "active", last_ping: new Date().toISOString()},
+    { node_id: "EDGE-WAREHOUSE-10", name: "Warehouse West Bengal - Tier 3", location: "Kolkata, WB", status: "active", last_ping: new Date().toISOString()}
+    
   ],
   global_orders: [],
   sync_logs: [],
