@@ -1,0 +1,15 @@
+{
+  "name": "pharma-edge-whatsapp-service",
+  "version": "1.0.0",
+  "description": "WhatsApp order integration service for regional pharmacy distribution",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}

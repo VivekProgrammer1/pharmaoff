@@ -1,0 +1,76 @@
+---
+- name: Configure Edge Warehouse Nodes and Bootstrap K3s
+  hosts: edge_nodes
+  become: true
+  vars:
+    k3s_version: "v1.28.2+k3s1"
+    manifests_dest_dir: "/etc/rancher/k3s/manifests/pharmaedge"
+
+  tasks:
+    - name: Update apt-cache and upgrade system packages
+      apt:
+        update_cache: yes
+        upgrade: safe
+      tags: init
+
+    - name: Install system dependencies
+      apt:
+        name:
+          - curl
+          - apt-transport-https
+          - ca-certificates
+          - gnupg
+          - lsb-release
+        state: present
+
+    - name: Check if Docker is installed
+      command: docker --version
+      register: docker_check
+      ignore_errors: true
+      changed_when: false
+
+    - name: Install Docker
+      shell: |
+        curl -fsSL https://get.docker.com -o get-docker.sh
+        sh get-docker.sh
+      when: docker_check.failed
+
+    - name: Add system user to docker group
+      user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: yes
+
+    - name: Check if K3s is installed
+      stat:
+        path: /usr/local/bin/k3s
+      register: k3s_bin
+
+    - name: Download and install lightweight K3s cluster node
+      shell: |
+        curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="{{ k3s_version }}" sh -s - --write-kubeconfig-mode 644
+      environment:
+        INSTALL_K3S_EXEC: "--disable traefik" # Disable built-in traefik to minimize resources
+      when: not k3s_bin.stat.exists
+
+    - name: Create destination directory for Kubernetes manifests
+      file:
+        path: "{{ manifests_dest_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Deploy application Kubernetes manifests onto K3s cluster
+      copy:
+        src: "../../../edge-node/k3s-manifests/deployment.yaml"
+        dest: "{{ manifests_dest_dir }}/deployment.yaml"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Instruct K3s to apply deployment configuration
+      command: kubectl apply -f {{ manifests_dest_dir }}/deployment.yaml
+      environment:
+        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      changed_when: true

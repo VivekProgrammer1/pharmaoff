@@ -1,0 +1,2 @@
+[2026-07-10 09:26:24] INITIALIZE - Pointed DNS to Primary Link (192.168.1.10)
+[2026-07-10 09:29:44] FAILOVER - Primary link outage detected. Re-routed DNS record to Backup Link (192.168.2.20)

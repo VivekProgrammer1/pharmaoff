@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmaEdgeFlow - Bandwidth & Cost Optimization Tower</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💸</text></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-ball glow-1"></div>
+    <div class="glow-ball glow-2"></div>
+  </div>
+
+  <header>
+    <div class="logo-area">
+      <span class="logo-icon">💸</span>
+      <div class="logo-text">
+        <h1>PharmaEdgeFlow</h1>
+        <p class="tagline">Bandwidth & Cost Optimization Tower</p>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">Control Tower</a>
+      <a href="metrics.html" class="nav-link">Metrics Dashboard</a>
+      <a href="bandwidth.html" class="nav-link active">Bandwidth Optimizer</a>
+    </nav>
+    <div class="status-panel">
+      <div class="badge online">
+        <span class="badge-dot"></span>
+        <span class="badge-text" id="scheduler-badge">UPDATES SCHEDULED: 5 MINS</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-grid" style="grid-template-columns: 1fr;">
+    
+    <!-- Filtering & Control Toolbar -->
+    <section class="full-width-row">
+      <div class="card glass-card" style="padding: 15px 25px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+          <h2 style="font-size: 1.1rem; font-weight: 600; color: var(--text-main);">🔍 Filter Controls</h2>
+          <span style="font-size: 0.8rem; color: var(--text-sub);">Narrow analytics by region and link medium</span>
+        </div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+          <div class="form-group" style="flex-direction: row; align-items: center; gap: 10px;">
+            <label for="filter-region" style="margin-bottom: 0;">Region:</label>
+            <select id="filter-region" style="padding: 6px 12px; background: rgba(15, 15, 30, 0.8);">
+              <option value="ALL">All Regions</option>
+              <option value="Bihar">Bihar (Tier 3)</option>
+              <option value="Madhya Pradesh">Madhya Pradesh (Tier 2)</option>
+              <option value="Assam">Assam (Tier 4)</option>
+              <option value="Rajasthan">Rajasthan (Tier 3)</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex-direction: row; align-items: center; gap: 10px;">
+            <label for="filter-link" style="margin-bottom: 0;">Link Type:</label>
+            <select id="filter-link" style="padding: 6px 12px; background: rgba(15, 15, 30, 0.8);">
+              <option value="ALL">All Links</option>
+              <option value="Broadband Fiber">Broadband Fiber (Cheap)</option>
+              <option value="Cellular 4G/5G">Cellular 4G/5G (Moderate)</option>
+              <option value="Satellite VSAT">Satellite VSAT (Expensive)</option>
+            </select>
+          </div>
+          <button id="reset-filter-btn" class="action-btn-sm secondary-btn">Clear Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unified Counters Row -->
+    <section class="full-width-row">
+      <div class="metrics-row-4">
+        <div class="metric-box" style="border-bottom: 3px solid var(--secondary);">
+          <div class="metric-val" id="total-bandwidth">0.00 MB</div>
+          <div class="metric-lbl">Total Data Consumed</div>
+        </div>
+        <div class="metric-box" style="border-bottom: 3px solid var(--primary);">
+          <div class="metric-val" id="total-cost">₹0.00</div>
+          <div class="metric-lbl">Consolidated Link Cost</div>
+        </div>
+        <div class="metric-box" style="border-bottom: 3px solid var(--success);">
+          <div class="metric-val" id="avg-cost-mb">₹0.00 / MB</div>
+          <div class="metric-lbl">Average Cost efficiency</div>
+        </div>
+        <div class="metric-box" style="border-bottom: 3px solid var(--warning);">
+          <div class="metric-val" id="routing-alerts">0</div>
+          <div class="metric-lbl">Active Routing Optimization Alerts</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analytics Graphs Grid -->
+    <section class="charts-grid" style="grid-template-columns: 1fr 1fr;">
+      <!-- Cost breakdown by region -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2>📊 Bandwidth Cost Distribution by Region (₹)</h2>
+          <span class="card-subtitle">Real-time cost mapping for active links</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="cost-region-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bandwidth consumption timeline -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2>📈 Consolidated Data Rates (MB / Interval)</h2>
+          <span class="card-subtitle">Real-time sync throughput and bandwidth profiles</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="bandwidth-time-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Row: Regional Routing Topology & Recommendations -->
+    <section class="charts-grid" style="grid-template-columns: 2fr 1.2fr;">
+      <!-- Active Links Registry -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2>📍 Active Network Topology & Link Profiles</h2>
+          <span class="card-subtitle">Current link types, bandwidth, and cost rates</span>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Node ID</th>
+                <th>Region</th>
+                <th>Link Type</th>
+                <th>Capacity</th>
+                <th>Total Data Used</th>
+                <th>Current Cost</th>
+                <th>Link SLA</th>
+              </tr>
+            </thead>
+            <tbody id="links-table-body">
+              <tr><td colspan="7" class="loading">Loading network topology...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Intelligent Routing Optimizer Rules -->
+      <div class="card glass-card" style="border: 1px solid rgba(245, 158, 11, 0.2);">
+        <div class="card-header">
+          <h2>💡 Intelligent Routing Engine</h2>
+          <span class="card-subtitle">Real-time routing suggestions to minimize costs</span>
+        </div>
+        <div id="routing-recommendations" class="timeline">
+          <!-- Dynamically populated warnings -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>PharmaEdgeFlow Control Tower | Bandwidth Cost & Hybrid Routing Orchestrator</p>
+  </footer>
+
+  <script src="bandwidth.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+# PharmaEdgeFlow CI/CD Pipeline Notification Integration
+# This configuration demonstrates how to integrate the low-bandwidth notification triggers
+# into a GitHub Actions workflow file.
+
+name: Edge Node CI/CD Deployment
+
+on:
+  push:
+    branches:
+      - main
+      - release-*
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-size: '20'
+
+      # 1. BUILD STEP
+      - name: Build local sync service container
+        id: build_step
+        run: |
+          echo "Compiling and packaging edge sync microservice..."
+          # Mock compilation success
+          exit 0
+
+      # Trigger notification on build failure
+      - name: Notify Build Failure
+        if: failure() && steps.build_step.outcome == 'failure'
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+            -d '{
+              "event": "build",
+              "status": "failure",
+              "repo": "${{ github.repository }}",
+              "branch": "${{ github.ref_name }}",
+              "commit": "${{ github.sha }}",
+              "author": "${{ github.actor }}",
+              "timestamp": "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'"
+            }' \
+            http://notification-service.internal:5002/api/notify/cicd
+
+      # 2. DEPLOY STEP
+      - name: Execute Ansible Playbook to bootstrap Edge Node
+        id: deploy_step
+        run: |
+          echo "Running Ansible playbook to deploy K3s manifests..."
+          # Mock deployment success
+          exit 0
+
+      # Trigger notification on deploy failure
+      - name: Notify Deploy Failure
+        if: failure() && steps.deploy_step.outcome == 'failure'
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+            -d '{
+              "event": "deploy",
+              "status": "failure",
+              "repo": "${{ github.repository }}",
+              "branch": "${{ github.ref_name }}",
+              "commit": "${{ github.sha }}",
+              "author": "${{ github.actor }}",
+              "timestamp": "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'"
+            }' \
+            http://notification-service.internal:5002/api/notify/cicd
+
+      # Trigger notification on overall success
+      - name: Notify Pipeline Success
+        if: success()
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+            -d '{
+              "event": "deploy",
+              "status": "success",
+              "repo": "${{ github.repository }}",
+              "branch": "${{ github.ref_name }}",
+              "commit": "${{ github.sha }}",
+              "author": "${{ github.actor }}",
+              "timestamp": "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'"
+            }' \
+            http://notification-service.internal:5002/api/notify/cicd

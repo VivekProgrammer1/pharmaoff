@@ -1,0 +1,39 @@
+# Production-grade lightweight VDI Access Container using Alpine Linux
+FROM alpine:3.19
+
+# Install lightweight desktop & noVNC prerequisites
+RUN apk add --no-cache \
+    bash \
+    xvfb \
+    x11vnc \
+    openbox \
+    novnc \
+    websockify \
+    supervisor \
+    chromium \
+    ttf-dejavu \
+    nss \
+    freetype \
+    harfbuzz \
+    dbus \
+    mesa-gles
+
+# Create application directory
+WORKDIR /app
+
+# Copy supervisor config and launcher script
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY start_vdi.sh /app/start_vdi.sh
+
+# Make launcher executable
+RUN chmod +x /app/start_vdi.sh
+
+# Set VDI display variables
+ENV DISPLAY=:0
+ENV RESOLUTION=1024x768x16
+ENV UI_URL=http://localhost:5000
+
+# noVNC client port
+EXPOSE 8080
+
+CMD ["supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

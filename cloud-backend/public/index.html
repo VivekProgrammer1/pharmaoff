@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmaEdgeFlow - Central Cloud Operations Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-ball glow-1"></div>
+    <div class="glow-ball glow-2"></div>
+  </div>
+
+  <header>
+    <div class="logo-area">
+      <span class="logo-icon">🌐</span>
+      <div class="logo-text">
+        <h1>PharmaEdgeFlow</h1>
+        <p class="tagline">Central Cloud Operations Console</p>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link active">Control Tower</a>
+      <a href="metrics.html" class="nav-link">Metrics Dashboard</a>
+      <a href="bandwidth.html" class="nav-link">Bandwidth Optimizer</a>
+    </nav>
+    <div class="status-panel">
+      <div class="badge online">
+        <span class="badge-dot"></span>
+        <span class="badge-text">CLOUD CONTROL ACTIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- Top Row: Unified Global Counters -->
+    <section class="full-width-row">
+      <div class="metrics-row-4">
+        <div class="metric-box">
+          <div class="metric-val" id="total-nodes">0</div>
+          <div class="metric-lbl">Registered Edge Nodes</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="total-orders">0</div>
+          <div class="metric-lbl">Total Consolidated Orders</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="active-pings">0</div>
+          <div class="metric-lbl">Active Connections</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="last-ingest-log">-</div>
+          <div class="metric-lbl">Last Sync Ingest</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 1: Global Stock and Registered Nodes -->
+    <section class="left-col">
+      <!-- Global Central Inventory -->
+      <div class="card glass-card">
+        <div class="card-header flex-header">
+          <div>
+            <h2>📦 Global Consolidated Inventory</h2>
+            <span class="card-subtitle">Aggregated stock across all hubs</span>
+          </div>
+          <button id="demo-replenish-btn" class="action-btn-sm secondary-btn">Admin Replenishment</button>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Medicine Name</th>
+                <th>Global Stock</th>
+                <th>Safety Margin</th>
+                <th>Alert Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-body">
+              <tr><td colspan="5" class="loading">Loading global inventory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Edge Nodes List -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2>📍 Regional Warehouses (Edge Nodes)</h2>
+          <span class="card-subtitle">Status & heartbeats of tier-2/3 distribution nodes</span>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Node ID</th>
+                <th>Warehouse Name</th>
+                <th>Location</th>
+                <th>Connection Status</th>
+                <th>Last Active Ping</th>
+              </tr>
+            </thead>
+            <tbody id="nodes-body">
+              <tr><td colspan="5" class="loading">Loading edge nodes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 2: Global Logs & Ingested Orders -->
+    <section class="right-col">
+      <!-- Consolidated Orders -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2>📝 Consolidated Global Orders</h2>
+          <span class="card-subtitle">Real-time synced transaction stream</span>
+        </div>
+        <div class="orders-list-container">
+          <div id="orders-timeline" class="timeline">
+            <p class="loading">Loading global transactions...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Logs -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2>🔒 Sync Ingest Logs (Audit Trails)</h2>
+          <span class="card-subtitle">Historical replication API requests</span>
+        </div>
+        <div class="logs-container">
+          <ul id="sync-logs" class="log-list">
+            <!-- Dynamically populated -->
+            <li class="loading">Loading audits...</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Admin Replenish -->
+  <div id="replenish-modal" class="modal">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>Admin Stock Replenishment</h3>
+        <span class="close-modal" id="close-modal">&times;</span>
+      </div>
+      <form id="replenish-form">
+        <div class="form-group">
+          <label for="modal-sku">Select Medicine SKU</label>
+          <select id="modal-sku" required>
+            <!-- Filled dynamically -->
+          </select>
+        </div>
+        <div class="form-group" style="margin-top: 15px;">
+          <label for="modal-qty">Quantity to Replenish</label>
+          <input type="number" id="modal-qty" value="1000" min="100" required>
+        </div>
+        <button type="submit" class="action-btn primary-btn w-full" style="margin-top: 20px;">Execute Replenishment</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>PharmaEdgeFlow Control Tower | Hybrid Network Orchestration Platform</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

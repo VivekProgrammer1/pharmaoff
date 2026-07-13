@@ -1,0 +1,224 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sqlite-storage-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: local-sync-service-deployment
+  namespace: default
+  labels:
+    app: local-sync-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: local-sync-service
+  template:
+    metadata:
+      labels:
+        app: local-sync-service
+    spec:
+      containers:
+        - name: sync-service
+          image: pharmaedgeflow/local-sync-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+              name: api-port
+          env:
+            - name: PORT
+              value: "5000"
+            - name: CLOUD_SYNC_URL
+              value: "http://pharma-cloud-sync.central/api/cloud/sync"
+          resources:
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+          volumeMounts:
+            - name: sqlite-volume
+              mountPath: /app
+      volumes:
+        - name: sqlite-volume
+          persistentVolumeClaim:
+            claimName: sqlite-storage-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: local-sync-service
+  namespace: default
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5000
+      targetPort: 5000
+      protocol: TCP
+      name: http-api
+  selector:
+    app: local-sync-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: local-ui-deployment
+  namespace: default
+  labels:
+    app: local-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: local-ui
+  template:
+    metadata:
+      labels:
+        app: local-ui
+    spec:
+      containers:
+        - name: web-ui
+          image: pharmaedgeflow/local-ui:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http-port
+          resources:
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: local-ui-service
+  namespace: default
+spec:
+  type: NodePort
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
+      protocol: TCP
+      name: http-web
+  selector:
+    app: local-ui
+---
+# Lightweight VDI Access for Warehouse Operators
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: local-vdi-deployment
+  namespace: default
+  labels:
+    app: local-vdi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: local-vdi
+  template:
+    metadata:
+      labels:
+        app: local-vdi
+    spec:
+      containers:
+        - name: vdi-desktop
+          image: pharmaedgeflow/local-vdi:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: vnc-web
+          env:
+            - name: UI_URL
+              value: "http://local-sync-service:5000"
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: local-vdi-service
+  namespace: default
+spec:
+  type: NodePort
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30081
+      protocol: TCP
+      name: vnc-http
+  selector:
+    app: local-vdi
+---
+# WhatsApp Order Integration Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: local-whatsapp-deployment
+  namespace: default
+  labels:
+    app: local-whatsapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: local-whatsapp
+  template:
+    metadata:
+      labels:
+        app: local-whatsapp
+    spec:
+      containers:
+        - name: whatsapp-service
+          image: pharmaedgeflow/local-whatsapp-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5003
+              name: wa-port
+          env:
+            - name: PORT
+              value: "5003"
+            - name: LOCAL_SYNC_URL
+              value: "http://local-sync-service:5000"
+          resources:
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: local-whatsapp-service
+  namespace: default
+spec:
+  type: NodePort
+  ports:
+    - port: 5003
+      targetPort: 5003
+      nodePort: 30083
+      protocol: TCP
+      name: wa-http
+  selector:
+    app: local-whatsapp

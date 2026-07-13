@@ -1,0 +1,47 @@
+# Alerting rules configuration for PharmaEdgeFlow Prometheus Alertmanager
+groups:
+  - name: PharmaEdgeFlowAlerts
+    rules:
+      # 1. Edge Node Sync Failures Alert
+      - alert: HighEdgeSyncFailureRate
+        expr: (rate(edge_sync_attempts_total[5m]) - rate(edge_sync_success_total[5m])) / rate(edge_sync_attempts_total[5m]) * 100 > 15
+        for: 2m
+        labels:
+          severity: critical
+          tier: edge
+        annotations:
+          summary: "High Sync Failure Rate on Edge Node {{ $labels.node_id }}"
+          description: "Edge node {{ $labels.node_id }} sync failure rate is {{ $value | printf \"%.2f\" }}% (threshold > 15%) for the last 2 minutes."
+
+      # 2. Cloud Serverless Ingest Failures Alert
+      - alert: HighCloudIngestFailureRate
+        expr: rate(cloud_sync_failures_total[5m]) / rate(cloud_sync_requests_total[5m]) * 100 > 10
+        for: 1m
+        labels:
+          severity: critical
+          tier: cloud
+        annotations:
+          summary: "High Cloud Serverless Ingestion Failure Rate"
+          description: "Cloud sync ingestion endpoint failure rate is {{ $value | printf \"%.2f\" }}% (threshold > 10%) over the last minute."
+
+      # 3. High Edge Queue Depth (Network link down buffer overload)
+      - alert: EdgeQueueDepthWarning
+        expr: edge_sync_queue_depth > 50
+        for: 5m
+        labels:
+          severity: warning
+          tier: edge
+        annotations:
+          summary: "Edge Node Buffer Queue Accumulating"
+          description: "Edge node {{ $labels.node_id }} has {{ $value }} pending orders buffered in SQLite (threshold > 50). Link may be suffering extended downtime."
+
+      # 4. Latency Spike Alert
+      - alert: HighCloudProcessingLatency
+        expr: cloud_sync_latency_seconds > 2
+        for: 2m
+        labels:
+          severity: warning
+          tier: cloud
+        annotations:
+          summary: "High Sync Latency on Cloud DB Write"
+          description: "Average cloud sync database processing latency is {{ $value | printf \"%.2f\" }}s (threshold > 2s) for 2 minutes."

@@ -1,0 +1,10 @@
+# Production-grade lightweight Nginx server to serve the local web UI
+FROM nginx:1.25-alpine
+
+# Copy static frontend assets into nginx default root directory
+COPY local-ui/ /usr/share/nginx/html/
+
+# Expose default HTTP port
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

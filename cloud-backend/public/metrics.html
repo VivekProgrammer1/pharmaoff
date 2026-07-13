@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmaEdgeFlow - Metrics & Observability Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+  <!-- Chart.js CDN for modern telemetry UI graphing -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-ball glow-1"></div>
+    <div class="glow-ball glow-2"></div>
+  </div>
+
+  <header>
+    <div class="logo-area">
+      <span class="logo-icon">📊</span>
+      <div class="logo-text">
+        <h1>PharmaEdgeFlow</h1>
+        <p class="tagline">Cloud Observability Console</p>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">Control Tower</a>
+      <a href="metrics.html" class="nav-link active">Metrics Dashboard</a>
+      <a href="bandwidth.html" class="nav-link">Bandwidth Optimizer</a>
+    </nav>
+    <div class="status-panel">
+      <div class="badge online">
+        <span class="badge-dot"></span>
+        <span class="badge-text">TELEMETRY AGENT LIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-grid" style="grid-template-columns: 1fr;">
+    
+    <!-- Row 1: High Level Metrics Summary Cards -->
+    <section class="metrics-row-4">
+      <div class="metric-box">
+        <div class="metric-val" id="total-events">0</div>
+        <div class="metric-lbl">Total Logged Sync Events</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val" id="failure-rate">0%</div>
+        <div class="metric-lbl">Batch Failure Rate</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val" id="avg-latency">-</div>
+        <div class="metric-lbl">Average Latency (Cloud Ingest)</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val" id="max-latency">-</div>
+        <div class="metric-lbl">Peak Sync Latency</div>
+      </div>
+    </section>
+
+    <!-- Row 2: Live Graphical Metrics Dashboard -->
+    <section class="charts-grid">
+      <!-- Ingest Latency & Throughput Line Chart -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2>📈 Ingestion Throughput & Latency Timeline</h2>
+          <span class="card-subtitle">Real-time sync cycles and cloud db processing times</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="throughput-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Ingest Status Doughnut -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2>📊 Ingest Sync Status</h2>
+          <span class="card-subtitle">Comparison of successful vs failed batches</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="status-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Raw metrics database dumps -->
+    <section class="full-width-row">
+      <div class="card glass-card">
+        <div class="card-header flex-header">
+          <div>
+            <h2>📝 Detailed Event Audit Log</h2>
+            <span class="card-subtitle">Ingestion audit logs with precise timing telemetry</span>
+          </div>
+          <button id="refresh-metrics-btn" class="action-btn-sm secondary-btn">Force Refresh</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Event Log ID</th>
+                <th>Edge Node ID</th>
+                <th>Batch size</th>
+                <th>Status</th>
+                <th>Cloud Latency</th>
+                <th>Sync Time</th>
+              </tr>
+            </thead>
+            <tbody id="raw-metrics-body">
+              <tr><td colspan="6" class="loading">Loading logs metrics database...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>PharmaEdgeFlow Control Tower | Real-time Edge-to-Cloud telemetry Dashboard</p>
+  </footer>
+
+  <script src="metrics.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+# Prometheus Global Configuration for PharmaEdgeFlow
+global:
+  scrape_interval: 5s     # Highly sensitive scrape interval for real-time edge telemetry demo
+  evaluation_interval: 5s
+
+# Load alerting rules
+rule_files:
+  - "alert_rules.yml"
+
+
+# Scrape targets definition
+scrape_configs:
+  # 1. Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # 2. Regional Warehouse Edge Nodes (scrapes custom app endpoints /metrics)
+  - job_name: 'edge-warehouses'
+    metrics_path: '/metrics'
+    static_configs:
+      # In simulated sandbox, points to local sync service. In production EKS/VPN, includes node static IPs
+      - targets: ['localhost:5000']
+        labels:
+          region: 'bihar'
+          tier: '3'
+          node_id: 'EDGE-WAREHOUSE-01'
+      
+      - targets: ['192.168.12.92:5000']
+        labels:
+          region: 'mp'
+          tier: '2'
+          node_id: 'EDGE-WAREHOUSE-02'
+
+  # 3. K3s Cluster Node Metrics (via Node Exporters)
+  - job_name: 'kubernetes-nodes'
+    static_configs:
+      - targets: ['192.168.10.45:9100', '192.168.12.92:9100']
+
+  # 4. Central Cloud Platform (scrapes serverless sync dashboard API /metrics)
+  - job_name: 'cloud-control-plane'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['localhost:5001']
+        labels:
+          environment: 'dev'
+          role: 'serverless-ingestion'
+
+  # 5. CI/CD Notification Service (scrapes pipeline alerts bandwidth metrics)
+  - job_name: 'cicd-notifications'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['localhost:5002']
+        labels:
+          environment: 'dev'
+          role: 'pipeline-alerts'
+

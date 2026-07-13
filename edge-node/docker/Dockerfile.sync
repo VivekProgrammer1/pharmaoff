@@ -1,0 +1,23 @@
+# Multi-stage build for lightweight Node.js Sync Service
+FROM node:20-alpine AS builder
+WORKDIR /usr/src/app
+
+COPY local-sync-service/package.json ./
+# Install production dependencies only
+RUN npm install --only=production
+
+COPY local-sync-service/ ./
+
+# Production runtime stage
+FROM node:20-alpine
+WORKDIR /app
+
+COPY --from=builder /usr/src/app ./
+
+ENV PORT=5000
+ENV NODE_ENV=production
+
+EXPOSE 5000
+
+# Start server
+CMD ["node", "server.js"]

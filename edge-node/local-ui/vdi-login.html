@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PharmaEdgeFlow - Secure VDI Access Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+  <style>
+    /* Custom styles specific to VDI portal view */
+    .login-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 120px);
+    }
+    .login-card {
+      max-width: 420px;
+      width: 100%;
+      border-color: rgba(6, 182, 212, 0.2);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      animation: fadeIn 0.5s ease-out;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .login-header h2 {
+      font-size: 1.5rem;
+      background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 10px;
+    }
+    .login-header p {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-top: 5px;
+    }
+    .error-banner {
+      display: none;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #fb7185;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+      animation: shake 0.3s ease-in-out;
+    }
+    .lockout-timer {
+      font-weight: bold;
+      color: #fb7185;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-ball glow-1"></div>
+    <div class="glow-ball glow-2"></div>
+  </div>
+
+  <header style="justify-content: center; padding: 12px;">
+    <div class="logo-area">
+      <span class="logo-icon">🛡️</span>
+      <div class="logo-text">
+        <h1 style="font-size: 1.3rem;">PharmaEdgeFlow</h1>
+        <p class="tagline" style="font-size: 0.75rem;">Secure VDI Portal</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="login-container">
+    <div class="card glass-card login-card">
+      <div class="login-header">
+        <span style="font-size: 3rem;">🔐</span>
+        <h2>Access Authorized Only</h2>
+        <p>Enter your regional operator VDI credentials</p>
+      </div>
+
+      <div id="error-box" class="error-banner">
+        Invalid credentials. Access Denied.
+      </div>
+
+      <form id="vdi-login-form" class="form-container">
+        <div class="form-group">
+          <label for="username">Operator Username</label>
+          <input type="text" id="username" placeholder="e.g. operator1" required>
+        </div>
+        <div class="form-group" style="margin-top: 15px;">
+          <label for="password">Security Password</label>
+          <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="action-btn primary-btn w-full" style="margin-top: 25px;">
+          Authenticate VDI Session
+        </button>
+      </form>
+
+      <div style="margin-top: 25px; text-align: center; font-size: 0.75rem; color: var(--text-sub);">
+        <span>Demo Accounts: <code>operator1</code> / <code>securepass123</code></span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const AUTH_API = 'http://localhost:5000/api/auth';
+    
+    const loginForm = document.getElementById('vdi-login-form');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const submitBtn = document.getElementById('login-submit-btn');
+    const errorBox = document.getElementById('error-box');
+
+    // Secure lockout parameters
+    let failedAttempts = 0;
+    let lockoutEndTime = 0;
+
+    // Secure SHA-256 Client-Side Encryption Hash helper
+    async function sha256(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Check if account is locked out on load
+    function checkLockout() {
+      const now = Date.now();
+      if (now < lockoutEndTime) {
+        const remaining = Math.ceil((lockoutEndTime - now) / 1000);
+        submitBtn.disabled = true;
+        submitBtn.textContent = `Locked out. Retry in ${remaining}s`;
+        usernameInput.disabled = true;
+        passwordInput.disabled = true;
+        setTimeout(checkLockout, 1000);
+        return true;
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Authenticate VDI Session';
+        usernameInput.disabled = false;
+        passwordInput.disabled = false;
+        return false;
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (checkLockout()) return;
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      errorBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying security handshake...';
+
+      try {
+        // Encrypt/Hash the password client-side before sending it over the network
+        const passwordHash = await sha256(password);
+
+        const res = await fetch(`${AUTH_API}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, passwordHash })
+        });
+
+        if (res.ok) {
+          const session = await res.json();
+          // Save secure session variables
+          sessionStorage.setItem('vdi_session_token', session.token);
+          sessionStorage.setItem('vdi_username', session.username);
+          
+          // Successful redirect
+          window.location.href = 'index.html';
+        } else {
+          const errData = await res.json();
+          failedAttempts++;
+          
+          if (failedAttempts >= 3) {
+            // Lock out account for 30 seconds after 3 failed attempts (Brute-Force secure mitigation)
+            lockoutEndTime = Date.now() + 30000;
+            failedAttempts = 0; // Reset counter
+            errorBox.textContent = 'Too many failed attempts. Account locked out for 30 seconds.';
+            errorBox.style.display = 'block';
+            checkLockout();
+          } else {
+            errorBox.textContent = errData.error || 'Access Denied: Invalid Credentials.';
+            errorBox.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Authenticate VDI Session';
+          }
+        }
+      } catch (err) {
+        console.error("handshake error:", err);
+        errorBox.textContent = 'Encryption Handshake Error. Ensure local-sync-service is running.';
+        errorBox.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Authenticate VDI Session';
+      }
+    });
+  </script>
+</body>
+</html>
